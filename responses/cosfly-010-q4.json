@@ -1,0 +1,39 @@
+{
+  "model": "jev-1.14.0",
+  "answers": {
+    "candidate_match_000": {
+      "type": "noul",
+      "noul": 0.02
+    },
+    "candidate_match_001": {
+      "type": "noul",
+      "noul": 0.02
+    },
+    "candidate_match_002": {
+      "type": "noul",
+      "noul": 0.02
+    },
+    "has_matching_candidate": {
+      "type": "noul",
+      "noul": 0.02
+    },
+    "has_unique_candidate": {
+      "type": "noul",
+      "noul": 0.01
+    },
+    "target_choice": {
+      "type": "choice",
+      "choice": "candidate_000",
+      "confidence": 0.25,
+      "probabilities": {
+        "candidate_000": 0.5,
+        "candidate_001": 0.11,
+        "candidate_002": 0.39
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 2018,
+    "output_tokens": 154
+  }
+}

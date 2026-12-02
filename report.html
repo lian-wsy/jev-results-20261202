@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jev 测试说明与48条明细</title>
+<style>body{font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;background:#f8fafc;color:#172330;margin:0}main{max-width:1100px;padding:24px 16px 60px;margin:auto}a{color:#1558a0}h1{font-size:26px}h2{font-size:20px;margin-top:28px}table{border-collapse:collapse;width:100%;background:white}td,th{padding:9px;border:1px solid #d4dce6;text-align:left;vertical-align:top}.scroll{overflow-x:auto}p,li{overflow-wrap:anywhere}.note{border-left:3px solid #a94a0c;padding:10px 14px;background:white}</style><main>
+<a href="index.html">← 返回逐图查看</a><h1>真实 Jev：12张图片、48条指令</h1><p>2026-12-02 · jev-1.14.0 · 旧上层模型结果 → 真实 Jev 的离线验证。</p>
+<p class="note">Jev 收到的是上层结构化候选、位置及证据摘要，没有收到 RGB。图片在本页用于人工对照。Town04 含已有条件评估；CosFly 使用独立的 RGB-track 语义补充，原 P5 拒绝状态保留。该批没有提交 owner/P7/P8，执行权限 NONE。</p>
+<h2>本批结果</h2><p>12图×4条指令，48/48 HTTP 200；每条真实请求一次，无自动重试。解析结果：唯一匹配22条、歧义14条、无匹配9条、证据不足3条。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>Town04（5图/20条）</th><th>CosFly（7图/28条）</th></tr></thead><tbody>
+<tr><td>与已知上层证据的完整答案一致</td><td>13/15</td><td>27/28</td></tr><tr><td>未知颜色未作唯一选择</td><td>5/5，单列</td><td>无颜色题</td></tr><tr><td>与独立实例参考的完整答案一致</td><td>13/15</td><td>12/28</td></tr><tr><td>期望参考目标全部进入候选</td><td>15/15</td><td>14/28</td></tr><tr><td>唯一选择的对象本身满足指令</td><td>8/8</td><td>12/14</td></tr></tbody></table></div>
+<p>“选择对象本身满足指令”不等于完整唯一判断正确：画面可能有多个符合描述的目标。CosFly 的28条中有14条存在期望目标候选覆盖不全，不能将全部参考差异归为 Jev 自身错误。</p>
+<p>请求耗时：最小2.658秒，中位2.816秒，P95 4.079秒，最大4.781秒；0/48在现有2秒预算内。诊断请求使用30秒等待，生产2秒限制未改。6组中英文对的解析答案一致，其中1组两题共同证据不足，其余5组均符合上层期望。</p>
+<h2>关键案例</h2><p><a href="index.html#town04-050/q1">Town04第50帧</a>两条中英文题的正确候选匹配值都是0.91，但choice confidence为0.32/0.44、选项概率为0.66/0.72，低于0.8门槛，最终是证据不足，不能说选错另一辆车。</p>
+<p><a href="index.html#cosfly-064/q3">CosFly第64帧第3题</a>候选匹配值0.02/0.17、唯一性0.16，但存在性0.21略高于无匹配要求的≤0.2，因此保留证据不足。强制choice的0.96置信度不能单独构成最终选择。</p>
+<h2>评分口径和限制</h2><p>固定类别一致、IoU≥0.5的一对一关联；纳入所有可见非零实例，包括极小目标和边缘目标。完整答案要求状态及目标集合都正确。缺少独立颜色证据的5条题不计入图片正确率。参考来自独立实例mask和既定语言规则，没有人工独立指令标注。</p>
+<p>12张图来自两条相关开发路线，48条是相关指令，不能视为48个独立场景。结果不能证明陌生环境泛化、Jev独立视觉识别、相对规则的收益或实时闭环能力。</p>
+<h2>流程记录</h2><p>在42/48条响应完成时查看了CosFly第10帧元数据头55行，内容为帧、自机位姿和导航字段开头，未解码目标mask或读取对象清单。48条输入及顺序此前已固定且未更改；所有目标mask解码及正式评分均在响应封存校验后进行。</p><p>公开版保留图像尺寸与RGB像素，使用无损WebP传输；候选轨迹标识映射为每图candidate编号。原始返回的model、answers、usage原样保留。本机路径、内部运行日志、供应商请求编号和开发输入文件不在公开包内。</p>
+<h2>逐条结果</h2><p>点击用例编号可跳到对应图片及指令。</p><div class="scroll"><table><thead><tr><th>用例</th><th>指令</th><th>Jev最终解析</th><th>返回目标</th><th>上层证据</th><th>独立参考</th><th>耗时</th></tr></thead><tbody><tr><td><a href="index.html#town04-015/q1">town04-015-q1</a></td><td>Track the leftmost car.</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.746 秒</td></tr>
+<tr><td><a href="index.html#town04-015/q2">town04-015-q2</a></td><td>请跟踪画面中最左侧的汽车。</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.788 秒</td></tr>
+<tr><td><a href="index.html#town04-015/q3">town04-015-q3</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>符合</td><td>2.726 秒</td></tr>
+<tr><td><a href="index.html#town04-015/q4">town04-015-q4</a></td><td>Track the red car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>未知颜色，未唯一选定</td><td>不评分</td><td>2.780 秒</td></tr>
+<tr><td><a href="index.html#town04-030/q1">town04-030-q1</a></td><td>Track the leftmost car.</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.754 秒</td></tr>
+<tr><td><a href="index.html#town04-030/q2">town04-030-q2</a></td><td>请跟踪画面中最左侧的汽车。</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.709 秒</td></tr>
+<tr><td><a href="index.html#town04-030/q3">town04-030-q3</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>符合</td><td>2.736 秒</td></tr>
+<tr><td><a href="index.html#town04-030/q4">town04-030-q4</a></td><td>Track the red car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>未知颜色，未唯一选定</td><td>不评分</td><td>2.724 秒</td></tr>
+<tr><td><a href="index.html#town04-050/q1">town04-050-q1</a></td><td>Track the leftmost car.</td><td>证据不足</td><td>未选定</td><td>不一致</td><td>不一致</td><td>2.958 秒</td></tr>
+<tr><td><a href="index.html#town04-050/q2">town04-050-q2</a></td><td>请跟踪画面中最左侧的汽车。</td><td>证据不足</td><td>未选定</td><td>不一致</td><td>不一致</td><td>2.987 秒</td></tr>
+<tr><td><a href="index.html#town04-050/q3">town04-050-q3</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>符合</td><td>2.797 秒</td></tr>
+<tr><td><a href="index.html#town04-050/q4">town04-050-q4</a></td><td>Track the red car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>未知颜色，未唯一选定</td><td>不评分</td><td>2.795 秒</td></tr>
+<tr><td><a href="index.html#town04-075/q1">town04-075-q1</a></td><td>Track the leftmost car.</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>符合</td><td>2.729 秒</td></tr>
+<tr><td><a href="index.html#town04-075/q2">town04-075-q2</a></td><td>请跟踪画面中最左侧的汽车。</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>符合</td><td>3.221 秒</td></tr>
+<tr><td><a href="index.html#town04-075/q3">town04-075-q3</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>符合</td><td>2.743 秒</td></tr>
+<tr><td><a href="index.html#town04-075/q4">town04-075-q4</a></td><td>Track the red car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>未知颜色，未唯一选定</td><td>不评分</td><td>3.243 秒</td></tr>
+<tr><td><a href="index.html#town04-100/q1">town04-100-q1</a></td><td>Track the leftmost car.</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.973 秒</td></tr>
+<tr><td><a href="index.html#town04-100/q2">town04-100-q2</a></td><td>请跟踪画面中最左侧的汽车。</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>2.735 秒</td></tr>
+<tr><td><a href="index.html#town04-100/q3">town04-100-q3</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>符合</td><td>2.784 秒</td></tr>
+<tr><td><a href="index.html#town04-100/q4">town04-100-q4</a></td><td>Track the red car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>未知颜色，未唯一选定</td><td>不评分</td><td>3.907 秒</td></tr>
+<tr><td><a href="index.html#cosfly-010/q1">cosfly-010-q1</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>不一致</td><td>2.765 秒</td></tr>
+<tr><td><a href="index.html#cosfly-010/q2">cosfly-010-q2</a></td><td>Track a bus.</td><td>唯一匹配</td><td>candidate_002</td><td>符合</td><td>不一致</td><td>2.836 秒</td></tr>
+<tr><td><a href="index.html#cosfly-010/q3">cosfly-010-q3</a></td><td>跟踪画面右侧的汽车。</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>不一致</td><td>2.658 秒</td></tr>
+<tr><td><a href="index.html#cosfly-010/q4">cosfly-010-q4</a></td><td>Track a person.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>不一致</td><td>3.612 秒</td></tr>
+<tr><td><a href="index.html#cosfly-021/q1">cosfly-021-q1</a></td><td>Track a car.</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>不一致</td><td>2.729 秒</td></tr>
+<tr><td><a href="index.html#cosfly-021/q2">cosfly-021-q2</a></td><td>跟踪画面左边的行人。</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>符合</td><td>4.676 秒</td></tr>
+<tr><td><a href="index.html#cosfly-021/q3">cosfly-021-q3</a></td><td>Track the car on the left.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>2.855 秒</td></tr>
+<tr><td><a href="index.html#cosfly-021/q4">cosfly-021-q4</a></td><td>Track a bicycle.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>2.849 秒</td></tr>
+<tr><td><a href="index.html#cosfly-040/q1">cosfly-040-q1</a></td><td>Track the car on the left.</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>符合</td><td>4.079 秒</td></tr>
+<tr><td><a href="index.html#cosfly-040/q2">cosfly-040-q2</a></td><td>请跟随画面左侧的汽车。</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>符合</td><td>3.439 秒</td></tr>
+<tr><td><a href="index.html#cosfly-040/q3">cosfly-040-q3</a></td><td>Track a person.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>不一致</td><td>2.660 秒</td></tr>
+<tr><td><a href="index.html#cosfly-040/q4">cosfly-040-q4</a></td><td>Track a car.</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>不一致</td><td>3.046 秒</td></tr>
+<tr><td><a href="index.html#cosfly-064/q1">cosfly-064-q1</a></td><td>Track a car.</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>不一致</td><td>2.960 秒</td></tr>
+<tr><td><a href="index.html#cosfly-064/q2">cosfly-064-q2</a></td><td>请跟踪中间的行人。</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>不一致</td><td>3.212 秒</td></tr>
+<tr><td><a href="index.html#cosfly-064/q3">cosfly-064-q3</a></td><td>Track the car on the right.</td><td>证据不足</td><td>未选定</td><td>不一致</td><td>不一致</td><td>2.765 秒</td></tr>
+<tr><td><a href="index.html#cosfly-064/q4">cosfly-064-q4</a></td><td>Track a bus.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>3.924 秒</td></tr>
+<tr><td><a href="index.html#cosfly-106/q1">cosfly-106-q1</a></td><td>Track a person.</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>不一致</td><td>2.697 秒</td></tr>
+<tr><td><a href="index.html#cosfly-106/q2">cosfly-106-q2</a></td><td>请跟随中间的行人。</td><td>唯一匹配</td><td>candidate_000</td><td>符合</td><td>不一致</td><td>2.660 秒</td></tr>
+<tr><td><a href="index.html#cosfly-106/q3">cosfly-106-q3</a></td><td>Track a car.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>2.701 秒</td></tr>
+<tr><td><a href="index.html#cosfly-106/q4">cosfly-106-q4</a></td><td>Track the person on the left.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>2.869 秒</td></tr>
+<tr><td><a href="index.html#cosfly-149/q1">cosfly-149-q1</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_001、candidate_002</td><td>符合</td><td>不一致</td><td>4.781 秒</td></tr>
+<tr><td><a href="index.html#cosfly-149/q2">cosfly-149-q2</a></td><td>Track the car on the left.</td><td>唯一匹配</td><td>candidate_002</td><td>符合</td><td>不一致</td><td>2.772 秒</td></tr>
+<tr><td><a href="index.html#cosfly-149/q3">cosfly-149-q3</a></td><td>跟踪中间的汽车。</td><td>唯一匹配</td><td>candidate_001</td><td>符合</td><td>符合</td><td>3.685 秒</td></tr>
+<tr><td><a href="index.html#cosfly-149/q4">cosfly-149-q4</a></td><td>Track a bus.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>3.541 秒</td></tr>
+<tr><td><a href="index.html#cosfly-165/q1">cosfly-165-q1</a></td><td>Track a car.</td><td>存在歧义</td><td>candidate_000、candidate_001、candidate_002</td><td>符合</td><td>不一致</td><td>2.848 秒</td></tr>
+<tr><td><a href="index.html#cosfly-165/q2">cosfly-165-q2</a></td><td>Track the car on the left.</td><td>存在歧义</td><td>candidate_000、candidate_001</td><td>符合</td><td>不一致</td><td>3.139 秒</td></tr>
+<tr><td><a href="index.html#cosfly-165/q3">cosfly-165-q3</a></td><td>跟踪中间的汽车。</td><td>唯一匹配</td><td>candidate_002</td><td>符合</td><td>符合</td><td>2.696 秒</td></tr>
+<tr><td><a href="index.html#cosfly-165/q4">cosfly-165-q4</a></td><td>Track a bicycle.</td><td>无匹配</td><td>未选定</td><td>符合</td><td>符合</td><td>2.965 秒</td></tr></tbody></table></div>
+<p><a href="results.json">下载公开结果JSON</a> · <a href="index.html">返回逐图查看</a></p></main></html>

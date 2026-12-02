@@ -1,0 +1,21 @@
+{
+  "model": "jev-1.14.0",
+  "answers": {
+    "candidate_match_000": {
+      "type": "noul",
+      "noul": 0.98
+    },
+    "has_matching_candidate": {
+      "type": "noul",
+      "noul": 0.98
+    },
+    "has_unique_candidate": {
+      "type": "noul",
+      "noul": 0.97
+    }
+  },
+  "usage": {
+    "input_tokens": 1183,
+    "output_tokens": 61
+  }
+}
